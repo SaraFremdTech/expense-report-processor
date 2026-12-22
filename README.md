@@ -37,6 +37,8 @@ To work on the web app with automatic reloading, run `docker compose up --build 
 | `npm test` | Runs the unit tests; Docker is not needed |
 | `npm run test:integration` | Runs the tests against the local AWS environment, which must be running |
 | `npm run test:recovery` | Kills a worker in the middle of a file and checks that another one finishes the work. Takes more than a minute, and needs the same environment |
+| `npm run test:large` | Sends a generated 50 MB report through the running system and checks the exact result. Needs `npm start` |
+| `npm run sample:large` | Writes that report to `samples/large-report.csv`, to try it in the browser |
 
 ## If something fails
 
