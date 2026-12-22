@@ -1,0 +1,10 @@
+FROM node:24.24.0-bookworm-slim
+WORKDIR /app
+COPY package.json package-lock.json .npmrc ./
+COPY packages/platform/package.json packages/platform/
+COPY infra/package.json infra/
+RUN npm ci --omit=dev --no-audit --no-fund
+COPY packages/platform/src packages/platform/src
+COPY infra/src infra/src
+USER node
+CMD ["node", "infra/src/setup.ts"]

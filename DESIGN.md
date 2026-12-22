@@ -2,7 +2,7 @@
 
 Employees upload expense reports as CSV files. The system processes each file in the background, shows the total in ILS and a breakdown by category, and lists every row that was left out and why.
 
-Status: proposed. No code has been written yet.
+Status: in progress. Section 4 lists the steps; the README describes what works today.
 
 **The design in five decisions**
 
@@ -161,7 +161,7 @@ The cost of direct upload is a more involved local setup (CORS, and an S3 addres
 
 | Area | Choice | Reason |
 |---|---|---|
-| Language | TypeScript throughout | The web app, API and worker share the same types |
+| Language | TypeScript throughout | The web app, API and worker share the same types. Node.js 24 runs it directly, so the API and worker need no build step. |
 | Web | React with Vite | Small internal tool; no server rendering needed |
 | API | Fastify | Built-in request validation and structured logging |
 | CSV | `csv-parse` | Streaming and quoted fields; not something to write ourselves |
@@ -181,9 +181,12 @@ apps/
 packages/
   core/       business rules: parsing, money, rates, reasons (no AWS code)
   platform/   S3, SQS and DynamoDB access, configuration, safe logger
-infra/        Docker Compose and local resource setup
+infra/        creates the local S3, SQS and DynamoDB resources
 samples/      synthetic CSV files and a 50 MB generator
+compose.yaml  runs everything locally
 ```
+
+Each folder is added in the step that gives it content.
 
 The business rules live in `core`, so they can be tested without Docker or AWS.
 

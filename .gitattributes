@@ -1,0 +1,2 @@
+# Same line endings on every machine, so files also work inside Linux containers.
+* text=auto eol=lf

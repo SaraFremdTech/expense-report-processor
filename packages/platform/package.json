@@ -1,0 +1,12 @@
+{
+  "name": "@expenses/platform",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "3.1195.0",
+    "@aws-sdk/client-s3": "3.1195.0",
+    "@aws-sdk/client-sqs": "3.1195.0"
+  }
+}
