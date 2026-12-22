@@ -18,3 +18,13 @@ export {
   type RejectedRow,
   type ReportSummary,
 } from './process-report.ts';
+export {
+  EVENT_MESSAGES,
+  isFinal,
+  toStoredSummary,
+  type EventCode,
+  type Report,
+  type ReportEvent,
+  type ReportStatus,
+  type StoredSummary,
+} from './report.ts';

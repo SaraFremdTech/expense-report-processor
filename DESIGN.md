@@ -125,7 +125,7 @@ stateDiagram-v2
 | **Processing keeps crashing** | After 5 deliveries SQS moves the message to the dead-letter queue, and the dead-letter handler marks the report `FAILED` |
 | **A second file is uploaded with the same permission** | S3 versioning keeps both. The report records the version it processed, and later versions are ignored. |
 
-**How claiming works.** To start, a worker does a conditional write to DynamoDB that succeeds only if the report is not final and nobody holds an active claim. The claim has a unique `attemptId` and expires after 60 seconds. The worker renews it, and the message's SQS visibility timeout, every 20 seconds. The final save requires the same `attemptId`.
+**How claiming works.** To start, a worker does a conditional write to DynamoDB that succeeds only if the report is not final and nobody holds an active claim. The claim has a unique `attemptId` and expires after 60 seconds. The worker renews it, and the message's SQS visibility timeout, every 20 seconds. The final save requires the same `attemptId`. After a temporary problem, such as a lost connection, the worker releases its claim so that the retry does not have to wait for it to expire.
 
 **How a result is published.** S3 and DynamoDB do not share a transaction, so we do not claim that both are saved together. The order of writes gives us consistency instead:
 
@@ -218,12 +218,11 @@ The proposed size limit is 60 MB: 50 MB as described, plus some room. It is enfo
 | `attemptId`, `claimExpiresAt` | Current claim (section 2.3) |
 | `sourceVersionId`, `rejectedRowsKey` | The exact file version processed, and the published rejected-rows file |
 | `progress` | Percentage of the file read, updated at most every 2 seconds |
-| `rowsRead`, `rowsAccepted`, `rowsRejected`, `rejectedByReason` | Counts |
-| `totalAgorot`, `categories` | Result |
-| `rates` | Rates, source and time used |
-| `events` | History, for example "14:02 Processing restarted (attempt 2)"; at most 50 entries |
+| `result` | Counts, `rejectedByReason`, `totalAgorot` and `categories`, saved together. Money is stored as text, because JSON numbers lose precision for very large values. |
+| `rates` | The rates used and their source |
+| `events` | History as a time and a code, such as `PROCESSING_RESTARTED`. The code is shown as a plain sentence, so the wording can change without changing stored data. |
 
-A DynamoDB item is limited to 400 KB, so everything that can grow is bounded. Retries stop after 5 deliveries, so a normal history has fewer than 20 events. Categories are limited to 500 names of up to 100 characters, roughly 125 KB in the worst case. With these limits, one item per report is enough, and one read returns everything the page needs. If a full audit history is required later, events should move to separate items.
+A DynamoDB item is limited to 400 KB, so everything that can grow is bounded. Retries stop after 5 deliveries, so a normal history has fewer than 20 short events. Categories are limited to 500 names of up to 100 characters, roughly 125 KB in the worst case. With these limits, one item per report is enough, and one read returns everything the page needs. If a full audit history is required later, events should move to separate items.
 
 **S3**
 
@@ -282,6 +281,7 @@ The encoding is decided from the first 64 KB. Text that is not Unicode is read a
 ### 3.7 Logging and privacy
 
 - Logs are structured and accept **only a fixed list of fields**: report ID, attempt ID, status, reason code, counts and duration. Blocking known personal fields instead would miss any field we forgot.
+- The logger checks each value as well as each field name, and events come from a fixed list. Free text is not possible, because a sentence such as "Could not read" followed by a row is how personal details leak.
 - Raw error messages are not logged, because a CSV parser error can contain the row itself. We log the error type, code and location in the code.
 - Request bodies and upload links are not logged.
 - The rejected-rows CSV will be opened in Excel. Values that Excel could run as formulas are prefixed with an apostrophe.
@@ -336,7 +336,7 @@ Each step is a small commit or group of commits that leaves the project working.
 | 1 | AI working instructions (section 4.1) | `CLAUDE.md` and skills are in the repository |
 | 2 | Project skeleton and local AWS with Moto | `docker compose up` works without an account, and a file placed in S3 produces an SQS message |
 | 3 | `core`: money, rates, row rules, CSV reading | Unit tests pass without Docker |
-| 4 | `platform`: storage, claims, safe logger | Claim and logging tests pass |
+| 4 | `platform`: report storage in DynamoDB, claims, safe logger. S3 access is added in steps 5 and 6, with the code that uses it. | Claim and logging tests pass |
 | 5 | API | A report can be created and a file uploaded |
 | 6 | Worker: normal flow | A sample file reaches `COMPLETED` with the right totals |
 | 7 | Worker: duplicates, restarts, dead-letter queue | The failure tests in section 5 pass |

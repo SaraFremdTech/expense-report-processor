@@ -19,7 +19,7 @@ import {
   SetQueueAttributesCommand,
   type SQSClient,
 } from '@aws-sdk/client-sqs';
-import type { AwsClients, ResourceNames } from '@expenses/platform';
+import { REPORTS_BY_CREATION_TIME, type AwsClients, type ResourceNames } from '@expenses/platform';
 
 const UPLOADS_PREFIX = 'uploads/';
 // The worker renews its claim every 20 seconds (DESIGN.md 2.3), so 60 allows two missed renewals.
@@ -148,7 +148,7 @@ async function createReportsTable(dynamo: DynamoDBClient, table: string): Promis
           {
             // Every report has the same listKey, so one query returns them in date order.
             // One partition is enough for the traffic of an internal tool.
-            IndexName: 'by-creation-time',
+            IndexName: REPORTS_BY_CREATION_TIME,
             KeySchema: [
               { AttributeName: 'listKey', KeyType: 'HASH' },
               { AttributeName: 'createdAt', KeyType: 'RANGE' },
