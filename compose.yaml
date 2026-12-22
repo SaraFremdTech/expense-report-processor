@@ -47,3 +47,23 @@ services:
       timeout: 5s
       retries: 10
     restart: unless-stopped
+
+  worker:
+    image: expense-reports/worker:local
+    build:
+      context: .
+      target: worker
+    env_file: infra/local.env
+    environment:
+      AWS_ENDPOINT_URL: http://moto:5000
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    deploy:
+      # Two workers, to show that they share the work safely. Change it with --scale worker=N.
+      replicas: 2
+      resources:
+        limits:
+          memory: 256M
+    stop_grace_period: 20s
+    restart: unless-stopped

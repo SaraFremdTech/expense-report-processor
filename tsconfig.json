@@ -14,5 +14,5 @@
     "erasableSyntaxOnly": true,
     "skipLibCheck": true
   },
-  "include": ["apps/api/src", "apps/api/test", "packages/*/src", "packages/*/test", "infra/src", "infra/test", "vitest.config.ts"]
+  "include": ["apps/api/src", "apps/api/test", "apps/worker/src", "apps/worker/test", "packages/*/src", "packages/*/test", "infra/src", "infra/test", "vitest.config.ts"]
 }

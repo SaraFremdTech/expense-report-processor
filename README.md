@@ -4,7 +4,7 @@ An internal tool for expense reports. Employees upload CSV files, a background w
 
 The requirements, architecture and decisions are in [DESIGN.md](DESIGN.md).
 
-**Current state:** the API works: it creates reports, lets a client upload a file directly to S3, and returns the status. The worker and web app are not built yet, so uploaded files wait in the queue; see the plan in [DESIGN.md, section 4](DESIGN.md#4-implementation-plan).
+**Current state:** the API and the worker work together: a file uploaded through the API is processed, and the API returns the result. Still to come are the handling of messages that keep failing, and the web app; see the plan in [DESIGN.md, section 4](DESIGN.md#4-implementation-plan).
 
 ## Run it locally
 

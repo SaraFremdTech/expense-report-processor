@@ -1,9 +1,11 @@
 import { GetObjectCommand, HeadObjectCommand, NotFound, S3Client } from '@aws-sdk/client-s3';
+import type { Readable } from 'node:stream';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { MAX_FILE_BYTES } from '@expenses/core';
 import type { AwsConfig } from './config.ts';
 import { createS3Client } from './aws-clients.ts';
+import { S3TextWriter } from './s3-text-writer.ts';
 
 /** Only files under this prefix create a queue message. */
 export const UPLOADS_PREFIX = 'uploads/';
@@ -15,6 +17,12 @@ const DOWNLOAD_LINK_SECONDS = 60;
 export interface UploadPermission {
   url: string;
   fields: Record<string, string>;
+}
+
+export interface UploadedFile {
+  /** Must be destroyed if it is not read to the end, or the connection stays open. */
+  content: Readable;
+  bytes: number;
 }
 
 export class FileStore {
@@ -51,6 +59,20 @@ export class FileStore {
       if (error instanceof NotFound) return false;
       throw error;
     }
+  }
+
+  /** Opens exactly the version that the message announced, even if another file was uploaded since. */
+  async openUpload(reportId: string, versionId: string): Promise<UploadedFile> {
+    const { Body, ContentLength } = await this.#s3.send(
+      new GetObjectCommand({ Bucket: this.#bucket, Key: uploadKey(reportId), VersionId: versionId }),
+    );
+    if (!Body || ContentLength === undefined) throw new Error('S3 returned a file without content');
+    return { content: Body as Readable, bytes: ContentLength };
+  }
+
+  /** Each attempt writes its own file, so an interrupted attempt cannot damage the published one. */
+  createRejectedRowsWriter(reportId: string, attemptId: string): S3TextWriter {
+    return new S3TextWriter(this.#s3, this.#bucket, `rejected/${reportId}/${attemptId}.csv`);
   }
 
   async read(key: string): Promise<AsyncIterable<Uint8Array>> {

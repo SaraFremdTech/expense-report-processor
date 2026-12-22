@@ -117,6 +117,7 @@ stateDiagram-v2
 |---|---|
 | **Upload is abandoned** | The report shows "Waiting for file"; after one hour, "Upload was not completed" |
 | **Worker restarts mid-file** | The message is only deleted after the result is saved, so SQS delivers it again and processing starts from the beginning |
+| **Worker is stopped on purpose**, for example by a new version | It stops reading, releases its claim and returns the message to the queue at once, so another worker starts without waiting |
 | **Same message arrives after completion** | The worker sees a final state and deletes the message |
 | **Same message arrives during processing** | The second worker cannot claim the report and postpones the message |
 | **A slow worker returns after losing its claim** | Its save is refused, because it no longer owns the report |
@@ -275,7 +276,7 @@ The encoding is decided from the first 64 KB. Text that is not Unicode is read a
 
 **A broken quotation mark costs one line.** A quoted field may contain line breaks, so a parser that reads the whole file treats everything after a missing quotation mark as one field. In our test, `csv-parse` lost 200 valid rows this way. We therefore group lines into records first. If a group is not valid CSV, only its first line is rejected and reading continues from the next one. A record can have at most 100 lines or 64 KB.
 
-**Measured speed.** On a development computer, a generated 50 MB file with about 700,000 rows took 35 to 40 seconds with memory below 200 MB. This covers the rules only, without S3 and DynamoDB. The slowest case we tried, with a broken quotation mark in every third row, took about 100 seconds. Step 9 measures the complete system.
+**Measured speed.** On a development computer, the complete system in Docker processed a generated 50 MB file with about 750,000 rows in 10 seconds, with a worker limited to 256 MB of memory. A quarter of its rows contained quotation marks. These rows are slower, because only they need the full CSV parser: with quotation marks in every row, the rules alone took 35 to 40 seconds. The slowest case we tried, with a broken quotation mark in every third row, took about 100 seconds.
 
 ### 3.6 Money
 

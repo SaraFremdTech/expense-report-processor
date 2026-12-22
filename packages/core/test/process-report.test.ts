@@ -1,13 +1,13 @@
 import { createReadStream } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { FixedRateProvider, processReport, type RejectedRow } from '../src/index.ts';
+import { FixedRateProvider, MAX_FILE_BYTES, processReport, type RejectedRow } from '../src/index.ts';
 
 const rates = await new FixedRateProvider().getRates();
 const HEADER = 'category,amount,currency\n';
 
-async function run(source: AsyncIterable<Uint8Array>) {
+async function run(source: AsyncIterable<Uint8Array>, fileBytes = 0) {
   const rejected: RejectedRow[] = [];
-  const result = await processReport(source, { rates, onRejectedRow: (row) => void rejected.push(row) });
+  const result = await processReport(source, { fileBytes, rates, onRejectedRow: (row) => void rejected.push(row) });
   const { rowsRead, rowsAccepted, rowsRejected } = result.summary;
   // These must hold for every file, so they are checked in every test.
   expect(rowsRead).toBe(rowsAccepted + rowsRejected);
@@ -160,6 +160,12 @@ describe('files that cannot be used', () => {
     ['one endless line', 'a'.repeat(200_000), 'MISSING_COLUMNS'],
   ])('%s', async (_name, content, code) => {
     expect(await runText(content)).toMatchObject({ status: 'FAILED', code });
+  });
+
+  it('a file above the size limit, but not one of exactly that size', async () => {
+    const content = () => inChunks(`${HEADER}Food,1,ILS\n`);
+    expect(await run(content(), MAX_FILE_BYTES + 1)).toMatchObject({ status: 'FAILED', code: 'FILE_TOO_LARGE' });
+    expect((await run(content(), MAX_FILE_BYTES)).status).toBe('COMPLETED');
   });
 
   it('accepts 500 categories', async () => {

@@ -1,0 +1,10 @@
+{
+  "name": "@expenses/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@expenses/core": "0.0.0",
+    "@expenses/platform": "0.0.0"
+  }
+}

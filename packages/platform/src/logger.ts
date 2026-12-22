@@ -16,6 +16,8 @@ const EVENTS = [
   'report-finished',
   'report-abandoned',
   'claim-lost',
+  'renewal-failed',
+  'will-retry',
   'message-ignored',
   'unexpected-error',
 ] as const;

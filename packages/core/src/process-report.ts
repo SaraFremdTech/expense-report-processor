@@ -1,5 +1,6 @@
 import { findColumns, type Columns } from './columns.ts';
 import { decodeText } from './decode-text.ts';
+import { MAX_FILE_BYTES } from './limits.ts';
 import { createConverter } from './money.ts';
 import type { ExchangeRates } from './rates.ts';
 import { parseRecord, readRecords, type CsvRecord } from './read-records.ts';
@@ -39,6 +40,8 @@ export type ProcessingResult =
   | { status: 'FAILED'; code: FailureCode; summary: ReportSummary };
 
 export interface ProcessOptions {
+  /** Size of the whole file, checked before anything is read. */
+  fileBytes: number;
   rates: ExchangeRates;
   /** Called for every rejected row, in file order. Reading waits for it, so rows do not pile up in memory. */
   onRejectedRow: (row: RejectedRow) => Promise<void> | void;
@@ -52,11 +55,12 @@ export interface ProcessOptions {
  */
 export async function processReport(
   source: AsyncIterable<Uint8Array>,
-  { rates, onRejectedRow }: ProcessOptions,
+  { fileBytes, rates, onRejectedRow }: ProcessOptions,
 ): Promise<ProcessingResult> {
   const totals = new Totals(rates);
   const lines = splitLines(decodeText(source));
   try {
+    if (fileBytes > MAX_FILE_BYTES) throw new FileFailure('FILE_TOO_LARGE');
     const { columns, delimiter } = await readHeader(lines);
 
     for await (const record of readRecords(lines, delimiter)) {

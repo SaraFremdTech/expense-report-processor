@@ -19,4 +19,7 @@ export {
   type FinishedWork,
   type ReportPage,
 } from './report-store.ts';
-export { FileStore, UPLOADS_PREFIX, type UploadPermission } from './file-store.ts';
+export { FileStore, UPLOADS_PREFIX, type UploadedFile, type UploadPermission } from './file-store.ts';
+export { S3TextWriter } from './s3-text-writer.ts';
+export { parseUploadMessage, UnknownMessageError, type Upload } from './upload-message.ts';
+export { WorkQueue, type QueueMessage } from './work-queue.ts';
