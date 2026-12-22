@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { MAX_FILE_BYTES, readRejectedRows, type Report } from '@expenses/core';
+import { readRejectedRows, type Report } from '@expenses/core';
 import { InvalidCursorError, type FileStore, type Logger, type ReportStore } from '@expenses/platform';
 import Fastify, { type FastifyError, type FastifyInstance, type FastifyReply } from 'fastify';
 import type { CreatedReport, ErrorResponse, RejectedRowsPreview, ReportListPage, ReportView } from './contract.ts';
@@ -56,7 +56,7 @@ export function createApp({ reports, files, logger, now = Date.now }: AppDepende
       await reports.create(reportId, request.body.fileName);
       logger.info('report-created', { reportId });
       reply.status(201);
-      return { reportId, upload: { ...permission, maxBytes: MAX_FILE_BYTES } };
+      return { reportId, upload: permission };
     },
   );
 

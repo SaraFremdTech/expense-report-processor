@@ -218,6 +218,10 @@ The proposed size limit is 60 MB: 50 MB as described, plus some room. It is enfo
 - The upload permission is a presigned **POST** with a `content-length-range` condition, so S3 itself refuses a larger file. A presigned PUT has no equivalent range condition, which is why we do not use it.
 - The worker checks the object's size before it starts reading.
 
+The web app also checks it before the upload, only to save the user's time.
+
+**The web app** has two pages: the home page, with the upload form and the list of reports, and one page per report. A report's address can be copied and sent to support. The app asks the API every 2 seconds and stops when the report is final. It uses no libraries besides React, because two pages do not need a router or a data library. In Docker, nginx serves the files and passes `/api` to the API, so the browser sees one address.
+
 ### 3.4 Stored data
 
 **DynamoDB, table `reports`**, key `reportId`, with an index by creation time for the list page.

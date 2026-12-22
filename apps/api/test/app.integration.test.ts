@@ -89,7 +89,6 @@ describe('uploading a report', () => {
     const policy = JSON.parse(Buffer.from(permission.fields['Policy'] ?? '', 'base64').toString());
     expect(policy.conditions).toContainEqual(['content-length-range', 0, 60 * 1024 * 1024]);
     expect(policy.conditions).toContainEqual({ key: `uploads/${reportId}` });
-    expect(permission.maxBytes).toBe(60 * 1024 * 1024);
   });
 
   it.each([[{}], [{ fileName: '' }], [{ fileName: 'x'.repeat(256) }]])('refuses %j', async (payload) => {

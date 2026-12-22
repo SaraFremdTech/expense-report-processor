@@ -11,7 +11,7 @@
     "infra"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit --project apps/web",
     "test": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "test:recovery": "vitest run --project recovery",

@@ -37,7 +37,7 @@ export interface ResultView {
 export interface CreatedReport {
   reportId: string;
   /** Send the file to this address as a form: all the fields first, then the file in a field named "file". */
-  upload: { url: string; fields: Record<string, string>; maxBytes: number };
+  upload: { url: string; fields: Record<string, string> };
 }
 
 export interface ReportListPage {

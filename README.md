@@ -4,8 +4,6 @@ An internal tool for expense reports. Employees upload CSV files, a background w
 
 The requirements, architecture and decisions are in [DESIGN.md](DESIGN.md).
 
-**Current state:** the API and the worker work together: a file uploaded through the API is processed, also when a worker stops in the middle, and the API returns the result. The web app is not built yet; see the plan in [DESIGN.md, section 4](DESIGN.md#4-implementation-plan).
-
 ## Run it locally
 
 You need Node.js 24 or later, and Docker. You do not need an AWS account or any token.
@@ -14,7 +12,7 @@ You need Node.js 24 or later, and Docker. You do not need an AWS account or any 
 npm start
 ```
 
-This builds and starts everything in Docker. The API is then at <http://localhost:3000>; open <http://localhost:3000/reports> to see the list of reports.
+This builds and starts everything in Docker; the first time takes a few minutes. When it is ready, open <http://localhost:5173> and upload a file from the `samples` folder. `messy-report.csv` shows how rows with problems are handled.
 
 [Moto](https://github.com/getmoto/moto) stands in for S3, SQS and DynamoDB, on port 4566. It keeps everything in memory, so stopping it erases the data.
 
@@ -25,6 +23,8 @@ npm ci
 npm run local:up
 npm run test:integration
 ```
+
+To work on the web app with automatic reloading, run `docker compose up --build api worker`, and in a second terminal `npm run dev --workspace @expenses/web`. It uses the same address, <http://localhost:5173>, so stop the `web` container first.
 
 ## Commands
 
@@ -40,5 +40,5 @@ npm run test:integration
 
 ## If something fails
 
-- **Port 4566 or 3000 is in use:** another program uses it. Port 4566 is common for AWS emulators. Stop that program and try again.
+- **Port 5173, 4566 or 3000 is in use:** another program uses it. Port 4566 is common for AWS emulators. Stop that program and try again.
 - **On Windows, every test fails with `reading 'config'`:** the terminal opened the folder with a lowercase drive letter. Run `cd C:\path\to\project` with a capital `C`.
