@@ -6,6 +6,7 @@
     "node": ">=24"
   },
   "workspaces": [
+    "apps/*",
     "packages/*",
     "infra"
   ],
@@ -14,7 +15,8 @@
     "test": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "local:up": "docker compose up --build --detach --wait moto && docker compose run --build --rm setup",
-    "local:down": "docker compose down"
+    "local:down": "docker compose down",
+    "start": "docker compose up --build"
   },
   "devDependencies": {
     "@types/node": "24.19.5",

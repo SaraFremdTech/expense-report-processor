@@ -184,6 +184,7 @@ packages/
   platform/   S3, SQS and DynamoDB access, configuration, safe logger
 infra/        creates the local S3, SQS and DynamoDB resources
 samples/      synthetic CSV files and a 50 MB generator
+Dockerfile    one file with a separate image for each application
 compose.yaml  runs everything locally
 ```
 
@@ -201,6 +202,11 @@ The business rules live in `core`, so they can be tested without Docker or AWS.
 | `GET /reports/:id/rejected-rows` | The first 100 rejected rows, for display |
 | `GET /reports/:id/rejected-rows/download` | Short-lived link to the full rejected-rows CSV |
 | `GET /health` | Health check |
+
+The API returns sentences and not internal codes, so that a user or a support person can read the answer directly. Its response types are in `apps/api/src/contract.ts`, and the web app imports them.
+
+An unexpected error returns a general message. The details are not shown to the user, and the log contains only the kind of error and its place in the code.
+
 
 The proposed size limit is 60 MB: 50 MB as described, plus some room. It is enforced twice:
 
@@ -289,7 +295,7 @@ The encoding is decided from the first 64 KB. Text that is not Unicode is read a
 
 ### 3.8 Moving to AWS
 
-The API and worker are separate container images that could run as two ECS services, with the worker scaling on queue length. The emulator address is removed from the configuration, and IAM roles replace the local credentials. The API gets no access to the queue, and the worker is not reachable over HTTP.
+The API and worker are separate container images that could run as two ECS services, with the worker scaling on queue length. The emulator address is removed from the configuration, and IAM roles replace the local credentials. The API gets no access to the queue, and the worker is not reachable over HTTP. The API's role needs `s3:ListBucket`: without it, S3 answers "access denied" instead of "not found" for a file that has not arrived yet.
 
 **Required before real data is used:**
 

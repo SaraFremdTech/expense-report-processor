@@ -18,10 +18,32 @@ services:
     image: expense-reports/setup:local
     build:
       context: .
-      dockerfile: infra/Dockerfile
+      target: setup
     env_file: infra/local.env
     environment:
       AWS_ENDPOINT_URL: http://moto:5000
     depends_on:
       moto:
         condition: service_healthy
+
+  api:
+    image: expense-reports/api:local
+    build:
+      context: .
+      target: api
+    env_file: infra/local.env
+    environment:
+      AWS_ENDPOINT_URL: http://moto:5000
+      # The browser cannot use the address above, which exists only between the containers.
+      S3_PUBLIC_ENDPOINT: http://localhost:4566
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped

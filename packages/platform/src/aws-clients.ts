@@ -12,11 +12,14 @@ export interface AwsClients {
 // Credentials are not handled here: the SDK reads them from the environment locally
 // and from the IAM role on AWS.
 export function createAwsClients(config: AwsConfig): AwsClients {
-  const isEmulator = config.endpoint !== undefined;
   return {
-    // The emulator has one host name, so the bucket goes in the path and not in the domain.
-    s3: new S3Client({ ...config, forcePathStyle: isEmulator }),
+    s3: createS3Client(config),
     sqs: new SQSClient(config),
     dynamo: new DynamoDBClient(config),
   };
+}
+
+export function createS3Client(config: AwsConfig): S3Client {
+  // The emulator has one host name, so the bucket goes in the path and not in the domain.
+  return new S3Client({ ...config, forcePathStyle: config.endpoint !== undefined });
 }

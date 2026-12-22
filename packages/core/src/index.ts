@@ -28,3 +28,10 @@ export {
   type ReportStatus,
   type StoredSummary,
 } from './report.ts';
+export { MAX_FILE_BYTES } from './limits.ts';
+export {
+  formatRejectedRow,
+  readRejectedRows,
+  REJECTED_ROWS_HEADER,
+  type ListedRejectedRow,
+} from './rejected-rows-file.ts';

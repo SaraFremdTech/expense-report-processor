@@ -19,9 +19,8 @@ import {
   SetQueueAttributesCommand,
   type SQSClient,
 } from '@aws-sdk/client-sqs';
-import { REPORTS_BY_CREATION_TIME, type AwsClients, type ResourceNames } from '@expenses/platform';
+import { REPORTS_BY_CREATION_TIME, UPLOADS_PREFIX, type AwsClients, type ResourceNames } from '@expenses/platform';
 
-const UPLOADS_PREFIX = 'uploads/';
 // The worker renews its claim every 20 seconds (DESIGN.md 2.3), so 60 allows two missed renewals.
 const VISIBILITY_TIMEOUT_SECONDS = 60;
 const MAX_DELIVERIES = 5;

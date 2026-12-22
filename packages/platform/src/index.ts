@@ -2,6 +2,7 @@ export { createAwsClients, type AwsClients } from './aws-clients.ts';
 export {
   loadAwsConfig,
   loadResourceNames,
+  requireVariable,
   type AwsConfig,
   type Environment,
   type ResourceNames,
@@ -18,3 +19,4 @@ export {
   type FinishedWork,
   type ReportPage,
 } from './report-store.ts';
+export { FileStore, UPLOADS_PREFIX, type UploadPermission } from './file-store.ts';

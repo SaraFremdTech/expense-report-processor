@@ -70,7 +70,7 @@ The last two are general third-party guidance (`.claude/skills/THIRD_PARTY.md`).
 
 ## Commands
 
-- `npm ci` installs, and `npm run local:up` starts the local AWS environment.
+- `npm ci` installs. `npm start` runs everything in Docker, and `npm run local:up` only the local AWS environment.
 - `npm run typecheck` and `npm test` need no Docker. Run both after every change.
 - `npm run test:integration` needs the local AWS environment. Run it after changes to `infra`, `packages/platform`, the API or the worker.
 - Node.js runs the TypeScript files directly, without a build. Imports therefore use the `.ts` extension, and `enum` is not available.

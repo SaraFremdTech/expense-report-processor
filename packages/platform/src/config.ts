@@ -29,7 +29,7 @@ export function loadResourceNames(env: Environment): ResourceNames {
 }
 
 // Fail at startup with the variable's name, not later with an unclear AWS error.
-function requireVariable(env: Environment, name: string): string {
+export function requireVariable(env: Environment, name: string): string {
   const value = env[name]?.trim();
   if (!value) {
     throw new Error(`Missing environment variable: ${name}`);
