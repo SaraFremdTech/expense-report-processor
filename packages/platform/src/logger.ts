@@ -19,6 +19,7 @@ const EVENTS = [
   'renewal-failed',
   'will-retry',
   'message-ignored',
+  'message-unreadable',
   'unexpected-error',
 ] as const;
 

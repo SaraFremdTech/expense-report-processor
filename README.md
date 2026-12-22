@@ -4,7 +4,7 @@ An internal tool for expense reports. Employees upload CSV files, a background w
 
 The requirements, architecture and decisions are in [DESIGN.md](DESIGN.md).
 
-**Current state:** the API and the worker work together: a file uploaded through the API is processed, and the API returns the result. Still to come are the handling of messages that keep failing, and the web app; see the plan in [DESIGN.md, section 4](DESIGN.md#4-implementation-plan).
+**Current state:** the API and the worker work together: a file uploaded through the API is processed, also when a worker stops in the middle, and the API returns the result. The web app is not built yet; see the plan in [DESIGN.md, section 4](DESIGN.md#4-implementation-plan).
 
 ## Run it locally
 
@@ -36,6 +36,7 @@ npm run test:integration
 | `npm run typecheck` | Checks the types |
 | `npm test` | Runs the unit tests; Docker is not needed |
 | `npm run test:integration` | Runs the tests against the local AWS environment, which must be running |
+| `npm run test:recovery` | Kills a worker in the middle of a file and checks that another one finishes the work. Takes more than a minute, and needs the same environment |
 
 ## If something fails
 

@@ -28,6 +28,7 @@ await runWorker(
     reports: new ReportStore(clients.dynamo, requireVariable(env, 'REPORTS_TABLE')),
     files: new FileStore(config, requireVariable(env, 'REPORTS_BUCKET')),
     queue: new WorkQueue(clients.sqs, requireVariable(env, 'REPORTS_QUEUE')),
+    deadLetterQueue: new WorkQueue(clients.sqs, requireVariable(env, 'REPORTS_DEAD_LETTER_QUEUE')),
     rates: new FixedRateProvider(),
     logger,
   },

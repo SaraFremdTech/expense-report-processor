@@ -20,9 +20,9 @@ export interface WorkerDependencies {
   queue: WorkQueue;
   rates: RateProvider;
   logger: Logger;
+  /** Pause before another attempt after a temporary problem. */
+  retryAfterSeconds?: number;
 }
-
-const RETRY_AFTER_SECONDS = 10;
 
 /**
  * Handles one delivery of a message. The message is deleted only when nothing is left to do, so
@@ -64,7 +64,7 @@ async function processClaimed(
   claim: Claim,
   shutdown: AbortSignal,
 ): Promise<void> {
-  const { reports, queue, logger } = deps;
+  const { reports, queue, logger, retryAfterSeconds = 10 } = deps;
   const startedAt = Date.now();
   try {
     const work = await processFile(deps, message, upload, claim, shutdown);
@@ -83,7 +83,7 @@ async function processClaimed(
     }
     logger.error('will-retry', error, claim);
     await reports.release(claim);
-    return queue.hideFor(message, shutdown.aborted ? 0 : RETRY_AFTER_SECONDS);
+    return queue.hideFor(message, shutdown.aborted ? 0 : retryAfterSeconds);
   }
   await queue.delete(message);
 }
@@ -112,6 +112,7 @@ async function processFile(
   });
   const stopReading = () => content.destroy(new Error('The worker is shutting down'));
   shutdown.addEventListener('abort', stopReading, { once: true });
+  if (shutdown.aborted) stopReading(); // it was aborted before we listened, while the file was opened
 
   try {
     const result = await processReport(count(content, (size) => (bytesRead += size)), {

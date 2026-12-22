@@ -128,6 +128,8 @@ stateDiagram-v2
 
 **How claiming works.** To start, a worker does a conditional write to DynamoDB that succeeds only if the report is not final and nobody holds an active claim. The claim has a unique `attemptId` and expires after 60 seconds. The worker renews it, and the message's SQS visibility timeout, every 20 seconds. The final save requires the same `attemptId`. After a temporary problem, such as a lost connection, the worker releases its claim so that the retry does not have to wait for it to expire.
 
+The renewal runs on a timer, and Node.js runs timers only when the code lets it. A fast file kept it busy without a pause, so in our first version the claim was never renewed. Reading now pauses briefly after every chunk, and a test checks it.
+
 **How a result is published.** S3 and DynamoDB do not share a transaction, so we do not claim that both are saved together. The order of writes gives us consistency instead:
 
 1. The worker writes the rejected rows to a file in S3 that belongs to this attempt only.
@@ -142,6 +144,8 @@ Users see a result only after step 2. If step 2 fails, the file from step 1 is l
 3. Postpones the message, if a worker holds an active claim.
 4. Otherwise marks the report `FAILED` with the code `PROCESSING_FAILED` and adds an event to its history. The update is conditional, so a worker that claims the report at the same moment is not overwritten.
 5. Deletes the message only after that update succeeds, so a crash of the handler itself is also safe.
+
+A message that names no report cannot update anything. It is logged as a warning and deleted.
 
 ### 2.4 Alternatives considered
 
@@ -379,4 +383,4 @@ AI assists with the implementation; the developer remains responsible for every 
 | R12 | Put a unique marker in the employee name, file name and a broken row, run successful and failing flows, and check that it appears in no log |
 | R13 | Run from a clean clone with no AWS credentials or tokens on the machine; check that no Docker image is unpinned or uses `latest` |
 
-Unit tests cover the business rules. Integration tests run against the local emulator and cover claims, duplicates and restarts. The 50 MB and worker-kill tests are run by script, separately from the fast tests.
+Unit tests cover the business rules. Integration tests run against the local emulator and cover claims, duplicates and restarts. The worker-kill test (`npm run test:recovery`) starts real worker processes, kills one in the middle of a file and waits for real timeouts, so it takes more than a minute and runs separately. The 50 MB test is also separate.

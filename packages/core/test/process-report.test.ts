@@ -178,6 +178,14 @@ describe('files that cannot be used', () => {
 });
 
 describe('the source stream', () => {
+  it('lets timers run during processing, because the claim on the report is renewed by one', async () => {
+    let ticks = 0;
+    const timer = setInterval(() => (ticks += 1), 5);
+    await runText(HEADER + '"Food","1.00",ILS\n'.repeat(50_000), 64 * 1024);
+    clearInterval(timer);
+    expect(ticks).toBeGreaterThan(5);
+  });
+
   it('passes on a connection error, so that the work can be tried again', async () => {
     async function* broken() {
       yield Buffer.from(HEADER);

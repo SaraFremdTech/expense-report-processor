@@ -6,7 +6,6 @@ import { FixedRateProvider, isFinal, readRejectedRows, type Report } from '@expe
 import { createAwsClients, createLogger, FileStore, ReportStore, WorkQueue } from '@expenses/platform';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createResources } from '../../../infra/src/create-resources.ts';
-import type { WorkerDependencies } from '../src/handle-message.ts';
 import { runWorker } from '../src/run-worker.ts';
 
 process.env['AWS_ACCESS_KEY_ID'] = 'local';
@@ -20,7 +19,7 @@ const reports = new ReportStore(clients.dynamo, names.reportsTable);
 const files = new FileStore(config, names.bucket);
 
 let logs: string[];
-let deps: WorkerDependencies;
+let deps: Parameters<typeof runWorker>[0];
 let stopWorker: () => Promise<void>;
 
 function startWorker() {
@@ -58,6 +57,7 @@ beforeAll(async () => {
     reports,
     files,
     queue: new WorkQueue(clients.sqs, names.queue),
+    deadLetterQueue: new WorkQueue(clients.sqs, names.deadLetterQueue),
     rates: new FixedRateProvider(),
     logger: createLogger('worker', (line) => logs.push(line)),
   };

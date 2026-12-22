@@ -1,3 +1,4 @@
+import { setImmediate } from 'node:timers/promises';
 import { TextDecoder } from 'node:util';
 import { FileFailure } from './reasons.ts';
 
@@ -15,6 +16,9 @@ export async function* decodeText(source: AsyncIterable<Uint8Array>): AsyncGener
   let decoder: TextDecoder | undefined;
 
   for await (const chunk of source) {
+    // When data arrives faster than we process it, Node.js never gets to run its timers. The worker
+    // depends on one to renew its claim, so give it a chance after every chunk.
+    await setImmediate();
     if (decoder) {
       yield decoder.decode(chunk, { stream: true });
       continue;
