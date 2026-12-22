@@ -337,7 +337,8 @@ The business rules come first because mistakes there produce wrong totals. The U
 AI assists with the implementation; the developer remains responsible for every decision and commit.
 
 - **`CLAUDE.md`** holds the permanent project rules: this document is the source of truth, no personal data in logs, no floating-point money, no imports between API and worker, and tests with each change.
-- **Skills** hold repeatable procedures. We plan two: `add-rejection-reason` (code, message, test and documentation together) and `verify-requirements` (check a change against R1–R13).
+- **Our own skills** hold repeatable procedures: `add-rejection-reason` (code, message, test and documentation together) and `verify-requirements` (check a change against R1–R13).
+- **Third-party skills** add general guidance for Node.js and React. They are copied at a fixed commit after review. Some of their advice conflicts with our requirements, for example logging full error objects, so `CLAUDE.md` states that the project rules take precedence and lists the known conflicts.
 - **Working method:** one plan step at a time, review the diff, run the tests, then commit. If the implementation needs to differ from this document, the document is updated in the same commit.
 
 ---
