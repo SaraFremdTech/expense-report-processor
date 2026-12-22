@@ -49,7 +49,7 @@ Ask before adding a dependency, changing a stored data format, or deciding an op
 The last two are general third-party guidance (`.claude/skills/THIRD_PARTY.md`). **This file and `DESIGN.md` always take precedence over them.** Known conflicts:
 
 - **Logging.** The `node` skill shows logging of error objects and email addresses. That breaks R12. Use only the safe logger.
-- **CSV.** The `node` streaming example splits text on line breaks and commas, which breaks quoted fields. Use `csv-parse`; `pipeline()` and the backpressure advice still apply.
+- **CSV.** The `node` streaming example splits text on line breaks and commas, which breaks quoted fields. Read CSV only through `packages/core`, which groups lines into records and uses `csv-parse` for quoted ones. The backpressure advice still applies.
 - **Tests.** The `node` skill uses `node:test`. This project uses Vitest.
 - **React.** That skill is about performance, and partly about Next.js. For our small Vite app, use mainly the `rerender-` and `client-` rules and `async-parallel`. Ignore the `server-` rules and anything that needs `next/*`. What it does not cover is in "Web app rules" below.
 - **Dependencies.** Libraries they suggest, such as caches or SWR, still need approval first.

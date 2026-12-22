@@ -53,6 +53,7 @@ Status: in progress. Section 4 lists the steps; the README describes what works 
 | What if the category is blank? | The row is counted under "Uncategorized", so money does not disappear from the total | Finance |
 | Are negative amounts valid? | Yes, as refunds or corrections | Finance |
 | Are identical rows duplicates? | No. Two identical taxi rides are possible, so both count. | Finance |
+| Can a file end with a "Total" row? | We do not detect one. If it has an amount and a currency, it is counted as an expense and **the total is too high**. | Finance, before real use |
 | What if the same file is uploaded twice? | It becomes two separate reports | Finance |
 | Who may see which report? | No login in this exercise, which uses invented data only. Production rules are in section 3.8. | Security, Finance |
 | How long are files kept? | No automatic deletion locally; production needs a retention period | Security, Finance |
@@ -164,7 +165,7 @@ The cost of direct upload is a more involved local setup (CORS, and an S3 addres
 | Language | TypeScript throughout | The web app, API and worker share the same types. Node.js 24 runs it directly, so the API and worker need no build step. |
 | Web | React with Vite | Small internal tool; no server rendering needed |
 | API | Fastify | Built-in request validation and structured logging |
-| CSV | `csv-parse` | Streaming and quoted fields; not something to write ourselves |
+| CSV | `csv-parse`, one record at a time | It handles the quoting rules. We split the stream into records ourselves, so that one broken quotation mark costs one line (section 3.5). |
 | AWS access | AWS SDK v3 | The same code runs locally and on AWS; only the endpoint changes |
 | Local AWS | Moto server in Docker Compose, `motoserver/moto:5.2.7` | Needs no account and no token, and one container covers S3, SQS and DynamoDB (section 3.9) |
 | Tests | Vitest | One tool for unit and integration tests |
@@ -235,7 +236,7 @@ Rejected rows go to S3 because a bad 50 MB file can contain far more of them tha
 
 These rules are our proposal (section 1.3). What the stakeholders did require is that bad rows do not block a report, that every omission is explained, and that a file that is not a CSV is handled clearly.
 
-**The whole file fails** when it is empty, is not text (for example an Excel file or PDF), exceeds the size limit, has no recognisable required columns, has more than 500 different categories, or contains no valid rows. The category limit is a technical safeguard, not a business rule: it protects the item size (section 3.4), and that many categories usually means the wrong column was read. Each case has its own code and explanation, such as: "This looks like an Excel file. Save it as CSV and upload it again."
+**The whole file fails** when it is empty, is not text (for example an Excel file or PDF), exceeds the size limit, has no recognisable required columns, has two columns that could be the same required one, has more than 500 different categories, or contains no valid rows. The category limit is a technical safeguard, not a business rule: it protects the item size (section 3.4), and that many categories usually means the wrong column was read. Each case has its own code and explanation, such as: "This looks like an Excel file. Save it as CSV and upload it again."
 
 **A single row is rejected** with one of these reasons:
 
@@ -253,14 +254,23 @@ These rules are our proposal (section 1.3). What the stakeholders did require is
 
 - Comma, semicolon or tab between columns.
 - UTF-8, UTF-16 or Windows-1255 (Hebrew) text.
-- Headers in any order and any letter case, with a short list of known alternative names.
-- Common currency forms, such as `NIS`, `₪`, `$` and `€`.
-- Thousands separators, as in `1,234.50`. `1234,50` is rejected, because the decimal separator is always a dot.
+- Headers in any order and any letter case. The header is the first line that is not blank. The accepted names are:
+  - amount: `amount`, `sum`, `סכום`
+  - currency: `currency`, `currency code`, `מטבע`
+  - category: `category`, `expense category`, `expense type`, `קטגוריה`
+- These currency forms: `ILS`, `NIS`, `₪`, `ש"ח`; `USD`, `$`; `EUR`, `€`.
+- Thousands separators, as in `1,234.50`. `1234,50` is rejected, because the decimal separator is always a dot. An amount has at most 12 digits before the dot.
 - Categories that differ only in letter case or spacing are combined. Categories with different names are not.
 
 An invalid date does not reject a row, because no requested figure depends on the date.
 
-**Every record is accounted for:** `rowsRead = rowsAccepted + rowsRejected`. A broken quotation mark can join several lines into one record. In that case the rejection shows the full line range, and a maximum record size limits how much can be affected.
+The encoding is decided from the first 64 KB. Text that is not Unicode is read as Windows-1255, so accented letters from other old encodings may appear wrong in a category name. Amounts are not affected.
+
+**Every record is accounted for:** `rowsRead = rowsAccepted + rowsRejected`. Blank lines, and rows that contain only separators, hold no data and are not counted as records.
+
+**A broken quotation mark costs one line.** A quoted field may contain line breaks, so a parser that reads the whole file treats everything after a missing quotation mark as one field. In our test, `csv-parse` lost 200 valid rows this way. We therefore group lines into records first. If a group is not valid CSV, only its first line is rejected and reading continues from the next one. A record can have at most 100 lines or 64 KB.
+
+**Measured speed.** On a development computer, a generated 50 MB file with about 700,000 rows took 35 to 40 seconds with memory below 200 MB. This covers the rules only, without S3 and DynamoDB. The slowest case we tried, with a broken quotation mark in every third row, took about 100 seconds. Step 9 measures the complete system.
 
 ### 3.6 Money
 

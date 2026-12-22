@@ -4,7 +4,7 @@ An internal tool for expense reports. Employees upload CSV files, a background w
 
 The requirements, architecture and decisions are in [DESIGN.md](DESIGN.md).
 
-**Current state:** the project skeleton and the local AWS environment. The API, worker and web app are not built yet; see the plan in [DESIGN.md, section 4](DESIGN.md#4-implementation-plan).
+**Current state:** the local AWS environment, and the business rules in `packages/core` (reading CSV files, checking rows, converting to ILS). The API, worker and web app are not built yet; see the plan in [DESIGN.md, section 4](DESIGN.md#4-implementation-plan).
 
 ## Run it locally
 

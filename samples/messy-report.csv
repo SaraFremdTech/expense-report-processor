@@ -1,0 +1,17 @@
+Employee,Date,Category,Amount,Currency,Description
+Dana Example,2026-01-05,Travel,100.00,USD,Counted
+Dana Example,2026-01-06, travel ,10.01,nis,Counted: same category in other letters
+Dana Example,2026-01-06,Meals,,ILS,No amount
+Dana Example,2026-01-07,Meals,"12,50",ILS,Comma used for decimals
+Noam Example,not a date,Meals,40,₪,Counted: the date does not matter
+Noam Example,2026-01-08,Meals,15.00,,No currency
+
+Noam Example,2026-01-09,Meals,15.00,GBP,Unsupported currency
+"Noam Example,2026-01-10,Meals,20.00,ILS,Quotation mark never closed
+Noam Example,2026-01-11,Office,"1,200.00",ILS,"Counted: two
+lines"
+Tamar Example,2026-01-12,,30.00,ILS,Counted: no category
+Tamar Example,2026-01-13,Office,-200.00,ILS,Counted: refund
+Tamar Example,2026-01-14,Office,99.00
+Tamar Example,2026-01-15,Office,10.005,ILS,Three decimals
+,,,,,

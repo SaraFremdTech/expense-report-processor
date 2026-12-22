@@ -1,0 +1,5 @@
+employee,date,category,amount,currency,description
+Dana Example,2026-01-05,Travel,100.00,USD,Train tickets
+Dana Example,2026-01-06,Meals,85.50,ILS,Lunch
+Noam Example,2026-01-07,Travel,50.00,EUR,Taxi
+Noam Example,2026-01-08,Office,"1,200.00",ILS,"Desk, chair"
